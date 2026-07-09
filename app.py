@@ -15,7 +15,7 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
 
-        conn = sqlite3.connect("library.db")
+        conn = sqlite3.connect("library.db", timeout=30)
         cursor = conn.cursor()
 
         cursor.execute(
@@ -44,7 +44,7 @@ def login():
 @app.route("/dashboard")
 def dashboard():
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("SELECT COUNT(*) FROM books")
@@ -76,7 +76,7 @@ def dashboard():
 @app.route("/books")
 def books():
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("SELECT * FROM books")
@@ -99,16 +99,22 @@ def addbook():
         title = request.form["title"]
         author = request.form["author"]
 
-        conn = sqlite3.connect("library.db")
-        cursor = conn.cursor()
+        try:
+            conn = sqlite3.connect("library.db", timeout=30)
+            cursor = conn.cursor()
 
-        cursor.execute(
-            "INSERT INTO books (book_id, title, author, status) VALUES (?, ?, ?, ?)",
-            (book_id, title, author, "Available")
-        )
+            cursor.execute(
+                "INSERT INTO books (book_id, title, author, status) VALUES (?, ?, ?, ?)",
+                (book_id, title, author, "Available")
+            )
 
-        conn.commit()
-        conn.close()
+            conn.commit()
+
+        except sqlite3.Error as e:
+            print("DATABASE ERROR:", e)
+
+        finally:
+            conn.close()
 
         return redirect("/books")
 
@@ -121,7 +127,7 @@ def addbook():
 @app.route("/edit/<int:id>", methods=["GET", "POST"])
 def edit_book(id):
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     if request.method == "POST":
@@ -154,7 +160,7 @@ def edit_book(id):
 @app.route("/delete/<int:id>")
 def delete_book(id):
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("DELETE FROM books WHERE id=?", (id,))
@@ -169,7 +175,7 @@ def delete_book(id):
 @app.route("/students")
 def students():
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db",timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("SELECT * FROM students")
@@ -193,7 +199,7 @@ def addstudent():
         department = request.form["department"]
         year = request.form["year"]
 
-        conn = sqlite3.connect("library.db")
+        conn = sqlite3.connect("library.db", timeout=30)
         cursor = conn.cursor()
 
         cursor.execute("""
@@ -221,7 +227,7 @@ def addstudent():
 @app.route("/editstudent/<int:id>", methods=["GET", "POST"])
 def edit_student(id):
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     if request.method == "POST":
@@ -262,7 +268,7 @@ def edit_student(id):
 @app.route("/deletestudent/<int:id>")
 def delete_student(id):
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("DELETE FROM students WHERE id=?", (id,))
@@ -284,7 +290,7 @@ def issue():
         student_id = request.form["student_id"]
         book_id = request.form["book_id"]
 
-        conn = sqlite3.connect("library.db")
+        conn = sqlite3.connect("library.db", timeout=30)
         cursor = conn.cursor()
 
         cursor.execute(
@@ -342,7 +348,7 @@ def return_book():
 
         book_id = request.form["book_id"]
 
-        conn = sqlite3.connect("library.db")
+        conn = sqlite3.connect("library.db", timeout=30)
         cursor = conn.cursor()
 
         cursor.execute("""
@@ -403,7 +409,7 @@ def search():
 
         keyword = request.form["keyword"]
 
-        conn = sqlite3.connect("library.db")
+        conn = sqlite3.connect("library.db", timeout=30)
         cursor = conn.cursor()
 
         cursor.execute("""
@@ -430,7 +436,7 @@ def search():
 @app.route("/history")
 def history():
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -452,7 +458,7 @@ def history():
 @app.route("/fine")
 def fine():
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -481,7 +487,7 @@ def fine():
 @app.route("/payfine/<int:id>")
 def payfine(id):
 
-    conn = sqlite3.connect("library.db")
+    conn = sqlite3.connect("library.db", timeout=30)
     cursor = conn.cursor()
 
     cursor.execute("""
@@ -505,7 +511,7 @@ def forgot_password():
         username = request.form["username"]
         new_password = request.form["new_password"]
 
-        conn = sqlite3.connect("library.db")
+        conn = sqlite3.connect("library.db", timeout=30)
         cursor = conn.cursor()
 
         cursor.execute(
@@ -558,7 +564,7 @@ def signup():
                 error="Passwords do not match!"
             )
 
-        conn = sqlite3.connect("library.db")
+        conn = sqlite3.connect("library.db", timeout=30)
         cursor = conn.cursor()
 
         cursor.execute(
@@ -604,4 +610,4 @@ def logout():
 # RUN APPLICATION
 # ==========================
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(debug=True)
